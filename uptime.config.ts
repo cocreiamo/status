@@ -3,16 +3,16 @@ import { MaintenanceConfig, MonitorTarget, PageConfig, WorkerConfig } from './ty
 
 const SECONDS_DOWN_BEFORE_ALERT = 120
 
-// The address of the Google Chat space holds its key, so it is a secret of the Worker
+// The address alerts are sent to holds its key, so it is a secret of the Worker
 // and not part of this file: that is why the callbacks send the alerts, not `notification`.
-const alertOnGoogleChat = async (env: Env, text: string) => {
-  if (!env.GOOGLE_CHAT_WEBHOOK) return console.log('GOOGLE_CHAT_WEBHOOK is not set: no alert sent')
-  const answer = await fetch(env.GOOGLE_CHAT_WEBHOOK, {
+const sendAlert = async (env: Env, text: string) => {
+  if (!env.ALERT_WEBHOOK) return console.log('ALERT_WEBHOOK is not set: no alert sent')
+  const answer = await fetch(env.ALERT_WEBHOOK, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=UTF-8' },
     body: JSON.stringify({ text }),
   })
-  console.log(`Google Chat answered ${answer.status}`)
+  console.log(`The alert was answered with ${answer.status}`)
 }
 
 const site = (id: string, name: string, url: string) => ({
@@ -45,14 +45,11 @@ const workerConfig: WorkerConfig = {
     onIncident: async (env, monitor: MonitorTarget, start, now, reason) => {
       const down = now - start
       if (down < SECONDS_DOWN_BEFORE_ALERT - 30 || down >= SECONDS_DOWN_BEFORE_ALERT + 30) return
-      await alertOnGoogleChat(
-        env,
-        `🔴 ${monitor.name} is down: ${reason}\nhttps://status.cocreiamo.com`
-      )
+      await sendAlert(env, `🔴 ${monitor.name} is down: ${reason}\nhttps://status.cocreiamo.com`)
     },
     onStatusChange: async (env, monitor: MonitorTarget, isUp, start, now) => {
       if (!isUp || now - start < SECONDS_DOWN_BEFORE_ALERT - 30) return
-      await alertOnGoogleChat(
+      await sendAlert(
         env,
         `🟢 ${monitor.name} is up again after ${Math.round((now - start) / 60)} minutes`
       )

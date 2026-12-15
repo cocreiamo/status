@@ -9,7 +9,7 @@ import pLimit from 'p-limit'
 export interface Env {
   REMOTE_CHECKER_DO: DurableObjectNamespace<RemoteChecker>
   UPTIMEFLARE_D1: D1Database
-  GOOGLE_CHAT_WEBHOOK?: string // secret, the address alerts are sent to
+  ALERT_WEBHOOK?: string // secret, the address alerts are sent to
 }
 
 const Worker = {
