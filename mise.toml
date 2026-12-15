@@ -1,0 +1,12 @@
+# Our own additions to UptimeFlare: `mise tasks` lists the commands.
+[tools]
+node = "22"
+
+[tasks.setup]
+description = "Prepare a fresh clone"
+run = ["npm ci", "npm ci --prefix worker"]
+
+[tasks.build]
+description = "Build the page in .vercel/output"
+depends = ["setup"]
+run = "npx @cloudflare/next-on-pages"
