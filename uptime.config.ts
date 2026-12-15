@@ -1,10 +1,10 @@
 import type { Env } from './worker/src'
 import { MaintenanceConfig, MonitorTarget, PageConfig, WorkerConfig } from './types/config'
 
-// The address of the Google Chat space holds its key, so it is a secret of the Worker
-// and not part of this file: that is why the callbacks send the alerts, not `notification`.
 const SECONDS_DOWN_BEFORE_ALERT = 120
 
+// The address of the Google Chat space holds its key, so it is a secret of the Worker
+// and not part of this file: that is why the callbacks send the alerts, not `notification`.
 const alertOnGoogleChat = async (env: Env, text: string) => {
   if (!env.GOOGLE_CHAT_WEBHOOK) return console.log('GOOGLE_CHAT_WEBHOOK is not set: no alert sent')
   const answer = await fetch(env.GOOGLE_CHAT_WEBHOOK, {
