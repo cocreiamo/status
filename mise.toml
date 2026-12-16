@@ -1,4 +1,5 @@
 # Our own additions to UptimeFlare: `mise tasks` lists the commands.
+# Merging to main publishes: .github/workflows/ci.yml. Both Workers are described in publish-status-page/ of the platform.
 [tools]
 node = "22"
 
@@ -7,6 +8,15 @@ description = "Prepare a fresh clone"
 run = ["npm ci", "npm ci --prefix worker"]
 
 [tasks.build]
-description = "Build the page in .vercel/output"
+description = "Build the page and its checker in site/"
 depends = ["setup"]
-run = "npx @cloudflare/next-on-pages"
+run = [
+  "rm -rf site",
+  "npx @cloudflare/next-on-pages",
+  "cd worker && npx wrangler deploy --dry-run --outdir ../site/checker",
+  "cp -r .vercel/output/static site/page",
+]
+
+[tasks.ci]
+description = "What GitHub runs"
+depends = ["build"]
